@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Local environment secrets
+.env
+
+# Virtual environments
+.venv
+.env
+alumni_manage/.env
+*.env
+client_secret_*.json
