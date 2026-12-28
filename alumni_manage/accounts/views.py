@@ -1,5 +1,7 @@
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
+from django.db.models import Count
+from profiles.models import AlumniProfile
 from .forms import AlumniRegistrationForm
 
 
@@ -13,3 +15,75 @@ def register(request):
     else:
         form = AlumniRegistrationForm()
     return render(request, 'accounts/register.html', {'form': form})
+
+
+def home(request):
+    total_alumni = AlumniProfile.objects.count()
+    total_departments = AlumniProfile.objects.values('department').distinct().count()
+    total_orgs = AlumniProfile.objects.exclude(
+        organization_name=''
+    ).values('organization_name').distinct().count()
+    total_exams = AlumniProfile.objects.exclude(
+        exam_qualified=''
+    ).exclude(exam_qualified='None').count()
+
+    # Categories derived from your DEPARTMENT_CATEGORY_MAP
+    CATEGORY_CARDS = [
+        {
+            'key': 'Science',
+            'name': 'Science',
+            'icon': 'bi-atom',
+            'desc': 'Physical, Life, Earth & Applied Sciences',
+            'subjects': 'Physics, Chemistry, Botany, Zoology, Mathematics, Microbiology, Tea Science',
+        },
+        {
+            'key': 'Humanities',
+            'name': 'Humanities & Arts',
+            'icon': 'bi-palette',
+            'desc': 'Languages, Social Sciences, Law & Culture',
+            'subjects': 'English, Bengali, History, Political Science, Law, Sociology, Mass Comm.',
+        },
+        {
+            'key': 'Commerce',
+            'name': 'Commerce & Management',
+            'icon': 'bi-graph-up-arrow',
+            'desc': 'Commerce, Economics & Management Studies',
+            'subjects': 'Commerce, Management, Economics',
+        },
+        {
+            'key': 'Computing',
+            'name': 'Computing & IT',
+            'icon': 'bi-cpu',
+            'desc': 'Computer Science & Bioinformatics',
+            'subjects': 'Computer Science & Tech., Bioinformatics',
+        },
+        {
+            'key': 'Rural Development',
+            'name': 'Rural Development & Anthropology',
+            'icon': 'bi-tree',
+            'desc': 'Rural Development & Anthropological Studies',
+            'subjects': 'Rural Development, Anthropology',
+        },
+    ]
+
+    # Count alumni per category using the model's property logic
+    all_profiles = AlumniProfile.objects.only('department')
+    category_counts = {}
+    for p in all_profiles:
+        cat = p.department_category
+        category_counts[cat] = category_counts.get(cat, 0) + 1
+
+    for card in CATEGORY_CARDS:
+        card['count'] = category_counts.get(card['key'], 0)
+
+    recent_alumni = AlumniProfile.objects.select_related('user').order_by('-id')[:4]
+
+    context = {
+        'total_alumni': total_alumni,
+        'total_departments': total_departments,
+        'total_orgs': total_orgs,
+        'total_exams': total_exams,
+        'categories': CATEGORY_CARDS,
+        'recent_alumni': recent_alumni,
+    }
+    return render(request, 'home.html', context)
