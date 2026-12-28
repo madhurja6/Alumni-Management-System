@@ -228,23 +228,23 @@
               {% endif %}
             </div>
 
-            <div class="col-md-6">
+            {% comment %} <div class="col-md-6">
               <label class="form-label fw-medium mb-1" for="{{ profile.exam_qualified.id_for_label }}">Other Examination
                 (NET, SET, etc.)</label>
               {{ profile.exam_qualified }}
               {% if profile.exam_qualified.errors %}
               <div class="text-danger small mt-1">{{ profile.exam_qualified.errors|striptags }}</div>
               {% endif %}
-            </div>
+            </div> {% endcomment %}
 
-            <div class="col-md-6">
+            {% comment %} <div class="col-md-6">
               <label class="form-label fw-medium mb-1" for="{{ profile.other_exam.id_for_label }}">Other Examination
                 Name</label>
               {{ profile.other_exam }}
               {% if profile.other_exam.errors %}
               <div class="text-danger small mt-1">{{ profile.other_exam.errors|striptags }}</div>
               {% endif %}
-            </div>
+            </div> {% endcomment %}
           </div>
         </div>
       </div>

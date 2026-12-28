@@ -1,6 +1,5 @@
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
-from django.db.models import Count
 from profiles.models import AlumniProfile
 from .forms import AlumniRegistrationForm
 
@@ -27,13 +26,13 @@ def home(request):
         exam_qualified=''
     ).exclude(exam_qualified='None').count()
 
-    # Categories derived from your DEPARTMENT_CATEGORY_MAP
+    # 6 Categories (including Other)
     CATEGORY_CARDS = [
         {
             'key': 'Science',
             'name': 'Science',
-            'icon': 'bi-atom',
-            'desc': 'Physical, Life, Earth & Applied Sciences',
+            'icon': 'bi-lightbulb',
+            'desc': '',
             'subjects': 'Physics, Chemistry, Botany, Zoology, Mathematics, Microbiology, Tea Science',
         },
         {
@@ -41,7 +40,7 @@ def home(request):
             'name': 'Humanities & Arts',
             'icon': 'bi-palette',
             'desc': 'Languages, Social Sciences, Law & Culture',
-            'subjects': 'English, Bengali, History, Political Science, Law, Sociology, Mass Comm.',
+            'subjects': 'English, Bengali, History, Education, Political Science, Law, Sociology, Mass Comm.',
         },
         {
             'key': 'Commerce',
@@ -64,13 +63,20 @@ def home(request):
             'desc': 'Rural Development & Anthropological Studies',
             'subjects': 'Rural Development, Anthropology',
         },
+        {
+            'key': 'Other',
+            'name': 'Other & General Departments',
+            'icon': 'bi-building',
+            'desc': 'Other departments, centres & general streams',
+            'subjects': 'Other departments, centres, and unspecified streams',
+        },
     ]
 
-    # Count alumni per category using the model's property logic
+    # Count alumni per category using the model property
     all_profiles = AlumniProfile.objects.only('department')
     category_counts = {}
     for p in all_profiles:
-        cat = p.department_category
+        cat = p.department_category or 'Other'
         category_counts[cat] = category_counts.get(cat, 0) + 1
 
     for card in CATEGORY_CARDS:

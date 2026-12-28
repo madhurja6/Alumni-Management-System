@@ -14,12 +14,12 @@
         Discover fellow graduates of the University of North Bengal, track career achievements, and stay connected with your academic community.
       </p>
 
-      <form action="/directory/" method="get" class="d-flex gap-2 mb-3">
+      {% comment %} <form action="/directory/" method="get" class="d-flex gap-2 mb-3">
         <input type="text" name="name" class="form-control form-control-lg" placeholder="Search by name, email, organisation...">
         <button type="submit" class="btn btn-light btn-lg text-primary fw-semibold px-4">
           <i class="bi bi-search"></i>
         </button>
-      </form>
+      </form> {% endcomment %}
 
       <div class="d-flex flex-wrap gap-2">
         <a href="/directory/" class="btn btn-light text-primary fw-semibold">
@@ -29,10 +29,6 @@
           {% if user.is_staff or user.is_superuser %}
             <a href="/reports/" class="btn btn-outline-light">
               <i class="bi bi-bar-chart me-1"></i> View Reports
-            </a>
-          {% else %}
-            <a href="{% url 'profile_view' %}" class="btn btn-outline-light">
-              <i class="bi bi-person-gear me-1"></i> My Profile
             </a>
           {% endif %}
         {% else %}
@@ -106,50 +102,11 @@
               {{ cat.name }}
               <span class="badge bg-primary-subtle text-primary ms-1">{{ cat.count }}</span>
             </h5>
-            <p class="text-muted small mb-1">{{ cat.desc }}</p>
             <small class="text-secondary">{{ cat.subjects }}</small>
           </div>
         </div>
       </div>
     </a>
-  </div>
-  {% endfor %}
-</div>
-
-<!-- Recently Joined Alumni -->
-<h4 class="fw-bold mb-3">
-  <i class="bi bi-clock-history text-primary me-2"></i>Recently Joined Alumni
-</h4>
-<div class="row g-3">
-  {% for alumni in recent_alumni %}
-  <div class="col-md-6 col-lg-3">
-    <a href="{% url 'alumni_detail' alumni.pk %}" class="text-decoration-none">
-      <div class="card border-0 shadow-sm rounded-4 h-100 text-center alumni-card-hover">
-        <div class="card-body">
-          {% if alumni.profile_picture %}
-            <img src="{{ alumni.profile_picture.url }}" class="rounded-circle mb-2 object-fit-cover" width="72" height="72" alt="{{ alumni.full_name }}">
-          {% else %}
-            <img src="https://ui-avatars.com/api/?name={{ alumni.full_name|urlencode }}&background=172b77&color=fff&size=72"
-                 class="rounded-circle mb-2" width="72" height="72" alt="{{ alumni.full_name }}">
-          {% endif %}
-          <h6 class="fw-bold mb-0 text-dark">{{ alumni.full_name }}</h6>
-          <small class="text-muted d-block">{{ alumni.department }}</small>
-          <small class="text-muted">{{ alumni.postgraduation_year|default:"" }}</small>
-          {% if alumni.organization_name %}
-            <span class="badge bg-light text-dark border mt-2 d-inline-block text-truncate" style="max-width: 100%;">
-              {{ alumni.designation|default:"Alumni" }} @ {{ alumni.organization_name }}
-            </span>
-          {% endif %}
-          <span class="btn btn-sm btn-outline-primary w-100 mt-3">
-            View Profile
-          </span>
-        </div>
-      </div>
-    </a>
-  </div>
-  {% empty %}
-  <div class="col-12 text-center text-muted py-4">
-    No alumni registered yet. Be the first to join!
   </div>
   {% endfor %}
 </div>
