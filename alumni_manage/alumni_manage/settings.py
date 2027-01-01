@@ -85,6 +85,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'accounts.middleware.AuthMessageMiddleware',  # Custom middleware to rewrite allauth messages
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -124,7 +125,7 @@ DATABASES = {
 
 # Auth & Redirects (using django-allauth route names)
 LOGIN_URL = 'account_login'
-LOGIN_REDIRECT_URL = '/profile/edit/'
+LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'account_login'
 ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
 

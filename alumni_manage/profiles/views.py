@@ -8,6 +8,23 @@ from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.shortcuts import redirect, render
 
 from .models import AlumniProfile, EmploymentDetail, ExaminationQualification
+from django.shortcuts import render
+from profiles.models import AlumniProfile
+
+
+def home(request):
+    profile = None
+    if request.user.is_authenticated:
+        profile = AlumniProfile.objects.filter(user=request.user).first()
+
+    recent_alumni = AlumniProfile.objects.select_related('user').order_by('-id')[:6]
+
+    return render(request, 'home.html', {
+        'profile': profile,
+        'recent_alumni': recent_alumni,
+        'total_alumni': AlumniProfile.objects.count(),
+    })
+
 
 DOMAIN_HIGHLIGHT_FIELDS = {
     'Computing': [

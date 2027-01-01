@@ -29,6 +29,16 @@ def _classify_org_type(name: str) -> str:
     return "Private"
 
 
+def _base_alumni_qs():
+    """Base queryset excluding admin / staff / superuser accounts."""
+    return AlumniProfile.objects.select_related('user').prefetch_related(
+        'employments', 'qualifications', 'exam_qualifications'
+    ).filter(
+        user__is_staff=False,
+        user__is_superuser=False,
+    )
+
+
 def _apply_filters(qs, request):
     department = request.GET.get('department', '').strip()
     year = request.GET.get('year', '').strip()
@@ -92,12 +102,7 @@ def _apply_filters(qs, request):
 
 @staff_member_required
 def report_dashboard(request):
-    base_qs = _apply_filters(
-        AlumniProfile.objects.select_related('user').prefetch_related(
-            'employments', 'qualifications', 'exam_qualifications'
-        ),
-        request
-    )
+    base_qs = _apply_filters(_base_alumni_qs(), request)
 
     # ---------------- KPI Row 1 ----------------
     total_alumni = base_qs.count()
@@ -193,13 +198,14 @@ def report_dashboard(request):
     org_type_labels = [k for k, v in org_type_counter.items() if v > 0]
     org_type_counts = [v for v in org_type_counter.values() if v > 0]
 
-    # ---------------- Filter dropdowns ----------------
+    # ---------------- Filter dropdowns (also excluding admins) ----------------
+    eligible_qs = _base_alumni_qs()
     departments = (
-        AlumniProfile.objects.exclude(department='')
+        eligible_qs.exclude(department='')
         .values_list('department', flat=True).distinct().order_by('department')
     )
     years = (
-        AlumniProfile.objects.exclude(postgraduation_year__isnull=True)
+        eligible_qs.exclude(postgraduation_year__isnull=True)
         .values_list('postgraduation_year', flat=True).distinct().order_by('-postgraduation_year')
     )
 
@@ -276,10 +282,7 @@ def report_dashboard(request):
 
 @staff_member_required
 def export_csv(request):
-    base_qs = _apply_filters(
-        AlumniProfile.objects.select_related('user').prefetch_related('employments'),
-        request
-    )
+    base_qs = _apply_filters(_base_alumni_qs(), request)
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = 'attachment; filename="nbu_alumni_report.csv"'
 
@@ -310,10 +313,7 @@ def export_csv(request):
 
 @staff_member_required
 def export_pdf(request):
-    base_qs = _apply_filters(
-        AlumniProfile.objects.select_related('user').prefetch_related('employments'),
-        request
-    )
+    base_qs = _apply_filters(_base_alumni_qs(), request)
     context = {
         'alumni_list': base_qs,
         'generated_at': timezone.now(),

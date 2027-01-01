@@ -237,12 +237,11 @@
       </div>
     </div>
   </nav>
-
   <!-- Main Content Container -->
   <main class="container">
     {% if messages %}
     {% for message in messages %}
-    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm rounded-3"
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm rounded-3"
       role="alert">
       {{ message }}
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -266,6 +265,18 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.alert-dismissible').forEach(function (alert) {
+        setTimeout(function () {
+          alert.classList.remove('show');
+          setTimeout(function () {
+            alert.remove();
+          }, 500);
+        }, 3000);
+      });
+    });
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 
