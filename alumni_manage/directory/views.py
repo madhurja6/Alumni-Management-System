@@ -8,8 +8,11 @@ from profiles.models import AlumniProfile
 @login_required
 def search_alumni(request):
     queryset = AlumniProfile.objects.select_related('user').prefetch_related(
-        'employments', 'qualifications', 'exam_qualifications'
-    )
+    'employments', 'qualifications', 'exam_qualifications'
+    ).filter(
+    user__is_staff=False,
+    user__is_superuser=False,
+)
 
     name = request.GET.get('name', '').strip()
     department = request.GET.get('department', '').strip()

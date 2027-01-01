@@ -9,6 +9,11 @@ def register(request):
         form = AlumniRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            if not user.is_staff and not user.is_superuser:
+                AlumniProfile.objects.get_or_create(
+                    user=user,
+                    defaults={'full_name': user.username, 'department': 'Other'}
+                )
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
             return redirect('directory_search')
     else:
@@ -17,12 +22,18 @@ def register(request):
 
 
 def home(request):
-    total_alumni = AlumniProfile.objects.count()
-    total_departments = AlumniProfile.objects.values('department').distinct().count()
-    total_orgs = AlumniProfile.objects.exclude(
+    # Only count real alumni (exclude staff / superusers)
+    alumni_qs = AlumniProfile.objects.filter(
+        user__is_staff=False,
+        user__is_superuser=False,
+    )
+
+    total_alumni = alumni_qs.count()
+    total_departments = alumni_qs.values('department').distinct().count()
+    total_orgs = alumni_qs.exclude(
         organization_name=''
     ).values('organization_name').distinct().count()
-    total_exams = AlumniProfile.objects.exclude(
+    total_exams = alumni_qs.exclude(
         exam_qualified=''
     ).exclude(exam_qualified='None').count()
 
@@ -32,7 +43,7 @@ def home(request):
             'key': 'Science',
             'name': 'Science',
             'icon': 'bi-lightbulb',
-            'desc': '',
+            'desc': 'Physical, Life, Earth & Applied Sciences',
             'subjects': 'Physics, Chemistry, Botany, Zoology, Mathematics, Microbiology, Tea Science',
         },
         {
@@ -72,17 +83,16 @@ def home(request):
         },
     ]
 
-    # Count alumni per category using the model property
-    all_profiles = AlumniProfile.objects.only('department')
+    # Count alumni per category using only non-admin profiles
     category_counts = {}
-    for p in all_profiles:
+    for p in alumni_qs.only('department'):
         cat = p.department_category or 'Other'
         category_counts[cat] = category_counts.get(cat, 0) + 1
 
     for card in CATEGORY_CARDS:
         card['count'] = category_counts.get(card['key'], 0)
 
-    recent_alumni = AlumniProfile.objects.select_related('user').order_by('-id')[:4]
+    recent_alumni = alumni_qs.select_related('user').order_by('-id')[:4]
 
     context = {
         'total_alumni': total_alumni,

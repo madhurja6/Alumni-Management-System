@@ -5,7 +5,7 @@ from profiles.models import AlumniProfile
 
 
 def _sync_profile_from_social(user, sociallogin):
-    if not user.pk:
+    if not user.pk or user.is_staff or user.is_superuser:
         return
 
     data = sociallogin.account.extra_data or {}
